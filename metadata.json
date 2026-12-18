@@ -1,0 +1,6 @@
+{
+  "name": "GoBus – Online Bus Ticket Booking",
+  "description": "Interactive online bus ticket booking frontend demonstration with search, filters, interactive seat layout, simulated checkout, PDF e-ticket download, and local booking history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

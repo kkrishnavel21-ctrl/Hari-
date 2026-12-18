@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OCBTransport – Online Bus Ticket Booking</title>
+    <meta
+      name="description"
+      content="Interactive online bus ticket booking frontend demonstration with search, filters, interactive seat layout, simulated checkout, PDF e-ticket download, and local booking history."
+    />
+    <meta property="og:title" content="OCBTransport – Online Bus Ticket Booking" />
+    <meta
+      property="og:description"
+      content="Interactive online bus ticket booking frontend demonstration with search, filters, interactive seat layout, simulated checkout, PDF e-ticket download, and local booking history."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- Top Navigation Bar (3-Zone Layout) -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: Brand Logo -->
+        <a href="#home" class="brand-link" data-nav="home" aria-label="OCB Transport Home">
+          <svg
+            class="brand-icon"
+            width="36"
+            height="36"
+            viewBox="0 0 36 36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect width="36" height="36" rx="9" fill="#D83135" />
+            <rect x="6" y="10" width="24" height="14" rx="4" fill="#FFFFFF" />
+            <path d="M24 10H27.5C28.88 10 30 11.12 30 12.5V17.5H24V10Z" fill="#FCA5A5" />
+            <rect x="8.5" y="12.2" width="5.5" height="5" rx="1.2" fill="#D83135" />
+            <rect x="15.5" y="12.2" width="6.5" height="5" rx="1.2" fill="#D83135" />
+            <rect x="6" y="19.2" width="24" height="2" fill="#D83135" />
+            <circle cx="11.5" cy="24.5" r="2.6" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.3" />
+            <circle cx="24.5" cy="24.5" r="2.6" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.3" />
+          </svg>
+          <span class="brand-wordmark">OCB Transport</span>
+        </a>
+
+        <!-- Zone 2: Navigation Links -->
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="#home" class="nav-link is-active" data-nav="home">Home</a>
+          <a href="#search" class="nav-link" data-nav="search">Bus Tickets</a>
+          <a href="#bookings" class="nav-link" data-nav="bookings">My Bookings</a>
+          <a href="#offers" class="nav-link" data-nav="offers">Offers</a>
+          <a href="#contact" class="nav-link" data-nav="contact">Contact Us</a>
+        </nav>
+
+        <!-- Zone 3: Primary Action -->
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary btn-sm header-cta" id="header-book-btn">
+            Search Buses
+          </button>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="#home" class="mobile-nav-link is-active" data-nav="home">Home</a>
+          <a href="#search" class="mobile-nav-link" data-nav="search">Bus Tickets</a>
+          <a href="#bookings" class="mobile-nav-link" data-nav="bookings">My Bookings</a>
+          <a href="#offers" class="mobile-nav-link" data-nav="offers">Offers</a>
+          <a href="#contact" class="mobile-nav-link" data-nav="contact">Contact Us</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Application Views -->
+    <main id="app-main">
+      <!-- ==================== VIEW 1: HOME ==================== -->
+      <section id="view-home" class="app-view is-active" aria-label="Home">
+        <!-- Hero Banner + Search Card -->
+        <div class="hero-section">
+          <div class="hero-media-bg" aria-hidden="true">
+            <img
+              src="src/assets/images/hero_gobus_coach_1797593814678.jpg"
+              alt="Modern red and white OCB Transport intercity express coach driving along a sunlit coastal highway"
+              class="hero-bg-img"
+              referrerpolicy="no-referrer"
+              onerror="this.style.display='none'"
+            />
+            <div class="hero-scrim"></div>
+          </div>
+
+          <div class="container hero-content">
+            <div class="hero-copy">
+              <p class="hero-kicker">Interactive Frontend Demonstration · Sample Schedules</p>
+              <h1 class="hero-title">Intercity bus travel, reserved in seconds.</h1>
+              <p class="hero-subtitle">
+                Explore sample AC Sleeper, Seater, and Express routes across major corridors, pick your exact deck berth, and generate an instant offline PDF ticket.
+              </p>
+            </div>
+
+            <!-- Primary Bus Search Panel -->
+            <form class="search-card" id="home-search-form" novalidate>
+              <div class="search-grid">
+                <!-- From City -->
+                <div class="search-field city-field">
+                  <label for="from-city-input" class="field-label">From City</label>
+                  <div class="input-with-icon">
+                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="12" cy="10" r="3"></circle>
+                      <path d="M12 2a8 8 0 0 0-8 8c0 5.4 7 11.5 7.3 11.8a1 1 0 0 0 1.4 0C13 21.5 20 15.4 20 10a8 8 0 0 0-8-8Z"></path>
+                    </svg>
+                    <input
+                      type="text"
+                      id="from-city-input"
+                      name="fromCity"
+                      placeholder="Select departure city"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                  <div class="city-suggestions" id="from-suggestions" role="listbox" hidden></div>
+                </div>
+
+                <!-- Swap Button -->
+                <div class="swap-btn-wrap">
+                  <button
+                    type="button"
+                    class="swap-btn"
+                    id="swap-cities-btn"
+                    title="Swap origin and destination cities"
+                    aria-label="Swap From and To cities"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m17 2 4 4-4 4"></path>
+                      <path d="M3 6h18"></path>
+                      <path d="m7 22-4-4 4-4"></path>
+                      <path d="M21 18H3"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- To City -->
+                <div class="search-field city-field">
+                  <label for="to-city-input" class="field-label">To City</label>
+                  <div class="input-with-icon">
+                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <input
+                      type="text"
+                      id="to-city-input"
+                      name="toCity"
+                      placeholder="Select destination city"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                  <div class="city-suggestions" id="to-suggestions" role="listbox" hidden></div>
+                </div>
+
+                <!-- Journey Date -->
+                <div class="search-field date-field">
+                  <div class="date-label-row">
+                    <label for="journey-date-input" class="field-label">Journey Date</label>
+                    <div class="quick-dates">
+                      <button type="button" class="quick-date-btn" data-date-offset="0">Today</button>
+                      <button type="button" class="quick-date-btn" data-date-offset="1">Tomorrow</button>
+                    </div>
+                  </div>
+                  <div class="input-with-icon">
+                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <input type="date" id="journey-date-input" name="journeyDate" required />
+                  </div>
+                </div>
+
+                <!-- Search Submit -->
+                <div class="search-submit-wrap">
+                  <button type="submit" class="btn btn-primary btn-lg search-submit-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <span>Search Buses</span>
+                  </button>
+                </div>
+              </div>
+              <p class="form-inline-error" id="home-search-error" role="alert" hidden></p>
+            </form>
+          </div>
+        </div>
+
+        <!-- 4-Column Capability Strip -->
+        <div class="metrics-strip">
+          <div class="container metrics-grid">
+            <div class="metric-item">
+              <span class="metric-value tabular-nums">6 Corridors</span>
+              <span class="metric-label">Sample intercity express routes</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums">Upper &amp; Lower</span>
+              <span class="metric-label">Interactive 2-deck seat selection</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums">3 Demo Modes</span>
+              <span class="metric-label">UPI, Card &amp; Net Banking checkout</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value tabular-nums">Instant PDF</span>
+              <span class="metric-label">Downloadable e-ticket &amp; local history</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popular Routes Section -->
+        <section class="page-section">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Popular Bus Routes</h2>
+                <p class="section-subtitle">Click any corridor below to browse sample schedules and seat maps.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="browse-all-routes-btn">
+                View All Buses
+              </button>
+            </div>
+            <div class="routes-grid" id="popular-routes-grid"></div>
+          </div>
+        </section>
+
+        <!-- Special Offers & Discount Banners -->
+        <section class="page-section section-tinted">
+          <div class="container">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Special Offers &amp; Demo Discounts</h2>
+                <p class="section-subtitle">Copy a promo code and apply it during passenger checkout to preview fare savings.</p>
+              </div>
+              <a href="#offers" class="text-link" data-nav="offers">All Offers &rarr;</a>
+            </div>
+
+            <div class="offers-bento">
+              <article class="offer-feature-card">
+                <div class="offer-media">
+                  <img
+                    src="src/assets/images/offer_sleeper_interior_1797593815720.jpg"
+                    alt="Luxury OCB Transport AC Sleeper cabin interior with private berths"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                  />
+                </div>
+                <div class="offer-body">
+                  <p class="offer-meta">AC Sleeper Coaches · Valid on all night routes</p>
+                  <h3 class="offer-title">Save &#8377;200 on Overnight Sleeper Berths</h3>
+                  <p class="offer-desc">
+                    Stretch out in climate-controlled private berths with reading lamps and charging ports. Apply code at checkout.
+                  </p>
+                  <div class="offer-code-row">
+                    <span class="promo-code-text">SLEEPER200</span>
+                    <button type="button" class="btn btn-outline btn-sm copy-promo-btn" data-code="SLEEPER200">
+                      Copy Code
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="offer-feature-card">
+                <div class="offer-media">
+                  <img
+                    src="src/assets/images/offer_city_terminal_1797593816788.jpg"
+                    alt="Modern OCB Transport express boarding terminal at morning golden hour"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                  />
+                </div>
+                <div class="offer-body">
+                  <p class="offer-meta">First Demo Booking · Up to &#8377;250 off</p>
+                  <h3 class="offer-title">Flat 15% Off Express &amp; Volvo Multi-Axle</h3>
+                  <p class="offer-desc">
+                    Enjoy instant 15% fare reduction on multi-axle AC coaches between Bengaluru, Mumbai, Delhi, and Chennai.
+                  </p>
+                  <div class="offer-code-row">
+                    <span class="promo-code-text">OCB15</span>
+                    <button type="button" class="btn btn-outline btn-sm copy-promo-btn" data-code="OCB15">
+                      Copy Code
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="offer-compact-card">
+                <p class="offer-meta">Weekend Getaways · 10% Instant Off</p>
+                <h3 class="offer-title">Weekend Corridor Special</h3>
+                <p class="offer-desc">
+                  Book 2 or more seats for Mumbai–Pune, Delhi–Jaipur, or Bengaluru–Chennai and save 10% instantly.
+                </p>
+                <div class="offer-code-row">
+                  <span class="promo-code-text">WEEKEND10</span>
+                  <button type="button" class="btn btn-primary btn-sm copy-promo-btn" data-code="WEEKEND10">
+                    Copy Code
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Custom Coach Illustration & Travel Promise -->
+        <section class="page-section">
+          <div class="container coach-showcase">
+            <div class="coach-showcase-text">
+              <p class="section-kicker">Designed for clarity</p>
+              <h2 class="section-title">Every step from route search to boarding pass.</h2>
+              <p class="section-subtitle">
+                Compare operator ratings, inspect deck layouts before booking, validate passenger details, and save confirmed e-tickets right in your browser.
+              </p>
+              <div class="feature-list">
+                <div class="feature-row">
+                  <span class="feature-num">01</span>
+                  <div>
+                    <h3 class="feature-name">Filterable Demo Fleet</h3>
+                    <p class="feature-detail">Sort by departure time, fare, duration, or passenger rating across AC and Non-AC coaches.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <span class="feature-num">02</span>
+                  <div>
+                    <h3 class="feature-name">Color-Coded Seat Maps</h3>
+                    <p class="feature-detail">Distinguish available green seats, booked grey berths, and selected blue seats at a glance.</p>
+                  </div>
+                </div>
+                <div class="feature-row">
+                  <span class="feature-num">03</span>
+                  <div>
+                    <h3 class="feature-name">Offline PDF Tickets</h3>
+                    <p class="feature-detail">Generate a formatted OCB Transport PDF pass and manage trips anytime in My Bookings.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Modern Vector Coach Illustration -->
+            <div class="coach-illustration-card" aria-hidden="true">
+              <svg viewBox="0 0 560 310" fill="none" xmlns="http://www.w3.org/2000/svg" class="coach-svg">
+                <!-- Sky & Road -->
+                <rect x="0" y="0" width="560" height="310" rx="16" fill="#F8FAFC" />
+                <path d="M0 245H560V310H0V245Z" fill="#E2E8F0" />
+                <path d="M24 277H96M136 277H216M256 277H336M376 277H456M496 277H544" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+                <!-- Distant skyline silhouette -->
+                <path d="M40 245V195H74V245M84 245V165H122V245M132 245V208H166V245M400 245V180H444V245M454 245V152H496V245M506 245V205H532V245" fill="#E2E8F0" opacity="0.7" />
+                <!-- Bus Shadow -->
+                <ellipse cx="282" cy="250" rx="205" ry="11" fill="#94A3B8" opacity="0.35" />
+                <!-- Bus Chassis -->
+                <path d="M72 126C72 108 86 94 104 94H430C454 94 474 110 482 136L492 178C494 188 494 218 494 228C494 235 488 240 480 240H86C78 240 72 234 72 226V126Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+                <!-- Red Livery Stripe -->
+                <path d="M72 184H493V226C493 233 487 239 480 239H86C78 239 72 233 72 225V184Z" fill="#D83135" />
+                <path d="M72 172H430L464 136H482L492 176L442 186H72V172Z" fill="#B91C1C" />
+                <!-- Roof AC Pod -->
+                <rect x="175" y="84" width="150" height="12" rx="6" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1.5" />
+                <!-- Panoramic Windows -->
+                <rect x="92" y="108" width="54" height="52" rx="6" fill="#1E293B" />
+                <rect x="154" y="108" width="54" height="52" rx="6" fill="#1E293B" />
+                <rect x="216" y="108" width="54" height="52" rx="6" fill="#1E293B" />
+                <rect x="278" y="108" width="54" height="52" rx="6" fill="#1E293B" />
+                <rect x="340" y="108" width="54" height="52" rx="6" fill="#1E293B" />
+                <!-- Window Reflections -->
+                <path d="M102 114L118 154M164 114L180 154M226 114L242 154M288 114L304 154M350 114L366 154" stroke="#475569" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+                <!-- Front Windshield -->
+                <path d="M406 108H456C465 108 472 114 475 124L483 158H406V108Z" fill="#0F172A" />
+                <path d="M420 114L438 152" stroke="#64748B" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+                <!-- OCB Transport Side Wordmark -->
+                <text x="108" y="216" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="19" letter-spacing="-0.4">OCB Transport</text>
+                <!-- Headlight & Tail Light -->
+                <rect x="478" y="206" width="14" height="10" rx="3" fill="#FEF08A" />
+                <rect x="72" y="206" width="10" height="12" rx="2" fill="#FCA5A5" />
+                <!-- Wheels -->
+                <circle cx="152" cy="240" r="24" fill="#0F172A" />
+                <circle cx="152" cy="240" r="12" fill="#E2E8F0" />
+                <circle cx="152" cy="240" r="4" fill="#475569" />
+                <circle cx="408" cy="240" r="24" fill="#0F172A" />
+                <circle cx="408" cy="240" r="12" fill="#E2E8F0" />
+                <circle cx="408" cy="240" r="4" fill="#475569" />
+              </svg>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 2: BUS SEARCH & SEAT SELECTION ==================== -->
+      <section id="view-search" class="app-view" aria-label="Bus Search Results" hidden>
+        <!-- Modify Search Strip -->
+        <div class="search-summary-bar">
+          <div class="container search-summary-inner">
+            <div class="route-summary-heading">
+              <div class="route-cities" id="search-route-title">Bengaluru &rarr; Hyderabad</div>
+              <div class="route-meta-line" id="search-route-meta">
+                Sample Demo Schedule &middot; Prices &amp; seats shown for demonstration
+              </div>
+            </div>
+
+            <form class="inline-modify-form" id="modify-search-form">
+              <div class="modify-field">
+                <label for="mod-from-select" class="sr-only">From City</label>
+                <select id="mod-from-select" aria-label="Modify From City"></select>
+              </div>
+              <button type="button" class="swap-btn-mini" id="mod-swap-btn" aria-label="Swap Cities" title="Swap Cities">
+                &#8644;
+              </button>
+              <div class="modify-field">
+                <label for="mod-to-select" class="sr-only">To City</label>
+                <select id="mod-to-select" aria-label="Modify To City"></select>
+              </div>
+              <div class="modify-field">
+                <label for="mod-date-input" class="sr-only">Journey Date</label>
+                <input type="date" id="mod-date-input" aria-label="Modify Journey Date" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Update Search</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Filters + Bus List -->
+        <div class="container search-workspace">
+          <!-- Sidebar Filters -->
+          <aside class="filters-panel" aria-label="Filter Buses">
+            <div class="filters-header">
+              <h2 class="filters-title">Filter Buses</h2>
+              <button type="button" class="text-btn" id="reset-filters-btn">Reset All</button>
+            </div>
+
+            <div class="filter-group">
+              <h3 class="filter-group-title">Bus Type</h3>
+              <label class="filter-check">
+                <input type="checkbox" name="busType" value="AC" />
+                <span>AC</span>
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" name="busType" value="Non-AC" />
+                <span>Non-AC</span>
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" name="busType" value="Sleeper" />
+                <span>Sleeper</span>
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" name="busType" value="Seater" />
+                <span>Seater</span>
+              </label>
+            </div>
+
+            <div class="filter-group">
+              <h3 class="filter-group-title">Departure Time</h3>
+              <label class="filter-check">
+                <input type="checkbox" name="depSlot" value="morning" />
+                <span>Morning (06:00 – 12:00)</span>
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" name="depSlot" value="afternoon" />
+                <span>Afternoon (12:00 – 18:00)</span>
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" name="depSlot" value="evening" />
+                <span>Evening (18:00 – 22:00)</span>
+              </label>
+              <label class="filter-check">
+                <input type="checkbox" name="depSlot" value="night" />
+                <span>Night (22:00 – 06:00)</span>
+              </label>
+            </div>
+
+            <div class="filter-group">
+              <h3 class="filter-group-title">Minimum Rating</h3>
+              <div class="segmented-control" id="rating-filter-group" role="group" aria-label="Minimum rating">
+                <button type="button" class="seg-btn is-active" data-rating="0">Any</button>
+                <button type="button" class="seg-btn" data-rating="4.0">4.0+</button>
+                <button type="button" class="seg-btn" data-rating="4.5">4.5+</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <h3 class="filter-group-title">Max Ticket Fare</h3>
+              <div class="range-row">
+                <input type="range" id="max-price-range" min="400" max="2500" step="50" value="2500" />
+                <span class="range-val tabular-nums" id="max-price-label">Up to &#8377;2,500</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Results List -->
+          <div class="results-column">
+            <div class="results-toolbar">
+              <div class="results-count" id="results-count-label">Showing 0 buses</div>
+              <div class="sort-control">
+                <label for="sort-buses-select" class="sort-label">Sort by</label>
+                <select id="sort-buses-select" class="sort-select">
+                  <option value="departure-asc">Departure: Earliest</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="rating-desc">Ratings: Highest</option>
+                  <option value="duration-asc">Duration: Shortest</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bus-results-list" id="bus-results-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: PASSENGER DETAILS ==================== -->
+      <section id="view-passenger" class="app-view" aria-label="Passenger Details" hidden>
+        <div class="container checkout-container">
+          <div class="checkout-stepper" aria-label="Booking Progress">
+            <button type="button" class="step-item is-complete" id="back-to-seats-step">1. Select Seats</button>
+            <span class="step-sep" aria-hidden="true">/</span>
+            <span class="step-item is-active">2. Passenger Details</span>
+            <span class="step-sep" aria-hidden="true">/</span>
+            <span class="step-item">3. Payment</span>
+            <span class="step-sep" aria-hidden="true">/</span>
+            <span class="step-item">4. Ticket</span>
+          </div>
+
+          <div class="checkout-grid">
+            <!-- Passenger Form -->
+            <form class="checkout-card" id="passenger-form" novalidate>
+              <div class="card-head-row">
+                <div>
+                  <h1 class="checkout-title">Passenger Details</h1>
+                  <p class="checkout-subtitle">Enter lead traveller details for your demo e-ticket.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="back-to-search-btn">
+                  &larr; Change Seats
+                </button>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group span-2">
+                  <label for="pax-name" class="form-label">Passenger Name <span class="req">*</span></label>
+                  <input type="text" id="pax-name" class="form-input" placeholder="e.g. Aarav Sharma" required />
+                  <p class="field-error" id="err-pax-name" hidden></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="pax-age" class="form-label">Age <span class="req">*</span></label>
+                  <input type="number" id="pax-age" class="form-input" min="1" max="110" placeholder="e.g. 28" required />
+                  <p class="field-error" id="err-pax-age" hidden></p>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">Gender <span class="req">*</span></span>
+                  <div class="gender-options" role="radiogroup" aria-label="Gender">
+                    <label class="radio-card">
+                      <input type="radio" name="paxGender" value="Male" required />
+                      <span>Male</span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="paxGender" value="Female" />
+                      <span>Female</span>
+                    </label>
+                    <label class="radio-card">
+                      <input type="radio" name="paxGender" value="Other" />
+                      <span>Other</span>
+                    </label>
+                  </div>
+                  <p class="field-error" id="err-pax-gender" hidden></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="pax-email" class="form-label">Email Address <span class="req">*</span></label>
+                  <input type="email" id="pax-email" class="form-input" placeholder="name@example.com" required />
+                  <p class="field-error" id="err-pax-email" hidden></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="pax-mobile" class="form-label">Mobile Number <span class="req">*</span></label>
+                  <input type="tel" id="pax-mobile" class="form-input" placeholder="10-digit mobile number" maxlength="10" required />
+                  <p class="field-error" id="err-pax-mobile" hidden></p>
+                </div>
+              </div>
+
+              <!-- Optional Promo Code -->
+              <div class="promo-apply-box">
+                <label for="promo-code-input" class="form-label">Have a demo promo code?</label>
+                <div class="promo-input-row">
+                  <input type="text" id="promo-code-input" class="form-input" placeholder="Try OCB15, SLEEPER200, or WEEKEND10" />
+                  <button type="button" class="btn btn-outline" id="apply-promo-btn">Apply</button>
+                </div>
+                <p class="promo-feedback" id="promo-feedback" hidden></p>
+              </div>
+
+              <div class="checkout-actions">
+                <button type="submit" class="btn btn-primary btn-lg">Proceed to Demo Payment &rarr;</button>
+              </div>
+            </form>
+
+            <!-- Booking Summary -->
+            <aside class="summary-card" id="passenger-summary-card"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: DEMO PAYMENT ==================== -->
+      <section id="view-payment" class="app-view" aria-label="Demo Payment" hidden>
+        <div class="container checkout-container">
+          <div class="checkout-stepper" aria-label="Booking Progress">
+            <span class="step-item is-complete">1. Select Seats</span>
+            <span class="step-sep" aria-hidden="true">/</span>
+            <button type="button" class="step-item is-complete" id="back-to-pax-step">2. Passenger Details</button>
+            <span class="step-sep" aria-hidden="true">/</span>
+            <span class="step-item is-active">3. Payment</span>
+            <span class="step-sep" aria-hidden="true">/</span>
+            <span class="step-item">4. Ticket</span>
+          </div>
+
+          <div class="demo-notice-banner" role="note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <div>
+              <strong>Simulated Demo Payment Only:</strong> Do not enter real banking, UPI, or card credentials. Clicking Confirm Booking generates a local demo ticket.
+            </div>
+          </div>
+
+          <div class="checkout-grid">
+            <!-- Payment Method Tabs -->
+            <div class="checkout-card">
+              <div class="card-head-row">
+                <div>
+                  <h1 class="checkout-title">Choose Payment Method</h1>
+                  <p class="checkout-subtitle">Select any simulated method to complete your demo reservation.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="back-to-pax-btn">
+                  &larr; Edit Passenger
+                </button>
+              </div>
+
+              <div class="payment-tabs" role="tablist" aria-label="Payment Methods">
+                <button type="button" class="payment-tab is-active" role="tab" aria-selected="true" data-pay-method="UPI">
+                  UPI Payment
+                </button>
+                <button type="button" class="payment-tab" role="tab" aria-selected="false" data-pay-method="Card">
+                  Credit / Debit Card
+                </button>
+                <button type="button" class="payment-tab" role="tab" aria-selected="false" data-pay-method="NetBanking">
+                  Net Banking
+                </button>
+              </div>
+
+              <!-- UPI Panel -->
+              <div class="payment-panel is-active" id="panel-UPI" role="tabpanel">
+                <div class="form-group">
+                  <label for="upi-id-input" class="form-label">Demo UPI ID</label>
+                  <div class="promo-input-row">
+                    <input type="text" id="upi-id-input" class="form-input" value="traveller@demoupi" placeholder="example@demoupi" />
+                    <button type="button" class="btn btn-outline btn-sm" id="fill-demo-upi-btn">Use Sample UPI</button>
+                  </div>
+                  <p class="field-hint">Select a simulated UPI app below or use the sample ID above.</p>
+                </div>
+                <div class="demo-bank-grid">
+                  <button type="button" class="bank-choice-btn is-selected" data-upi-app="GPay Demo">GPay Demo</button>
+                  <button type="button" class="bank-choice-btn" data-upi-app="PhonePe Demo">PhonePe Demo</button>
+                  <button type="button" class="bank-choice-btn" data-upi-app="Paytm Demo">Paytm Demo</button>
+                </div>
+              </div>
+
+              <!-- Card Panel -->
+              <div class="payment-panel" id="panel-Card" role="tabpanel" hidden>
+                <div class="card-panel-top">
+                  <p class="field-hint">Test placeholder numbers only — never enter real card details.</p>
+                  <button type="button" class="btn btn-outline btn-sm" id="fill-demo-card-btn">Fill Test Values</button>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group span-2">
+                    <label for="demo-card-number" class="form-label">Demo Card Number</label>
+                    <input type="text" id="demo-card-number" class="form-input mono-input" value="4000 0000 0000 1234" maxlength="19" />
+                  </div>
+                  <div class="form-group">
+                    <label for="demo-card-expiry" class="form-label">Expiry (MM/YY)</label>
+                    <input type="text" id="demo-card-expiry" class="form-input mono-input" value="12/29" maxlength="5" />
+                  </div>
+                  <div class="form-group">
+                    <label for="demo-card-code" class="form-label">Demo Code</label>
+                    <input type="text" id="demo-card-code" class="form-input mono-input" value="000" maxlength="3" />
+                  </div>
+                  <div class="form-group span-2">
+                    <label for="demo-card-name" class="form-label">Name on Demo Card</label>
+                    <input type="text" id="demo-card-name" class="form-input" value="DEMO TRAVELLER" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Net Banking Panel -->
+              <div class="payment-panel" id="panel-NetBanking" role="tabpanel" hidden>
+                <p class="field-hint">Choose a simulated bank portal for this demonstration:</p>
+                <div class="demo-bank-grid">
+                  <button type="button" class="bank-choice-btn is-selected" data-bank="Demo State Bank">Demo State Bank</button>
+                  <button type="button" class="bank-choice-btn" data-bank="Demo HDFC Bank">Demo HDFC Bank</button>
+                  <button type="button" class="bank-choice-btn" data-bank="Demo ICICI Bank">Demo ICICI Bank</button>
+                  <button type="button" class="bank-choice-btn" data-bank="Demo Axis Bank">Demo Axis Bank</button>
+                </div>
+              </div>
+
+              <p class="field-error" id="payment-error" hidden></p>
+
+              <div class="checkout-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="confirm-booking-btn">
+                  Confirm Booking
+                </button>
+              </div>
+            </div>
+
+            <!-- Final Payment Summary -->
+            <aside class="summary-card" id="payment-summary-card"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: BOOKING CONFIRMATION ==================== -->
+      <section id="view-confirmation" class="app-view" aria-label="Booking Confirmation" hidden>
+        <div class="container confirmation-container" id="confirmation-content"></div>
+      </section>
+
+      <!-- ==================== VIEW 6: MY BOOKINGS ==================== -->
+      <section id="view-bookings" class="app-view" aria-label="My Bookings" hidden>
+        <div class="container bookings-container">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">My Demo Bookings</h1>
+              <p class="section-subtitle">Your simulated OCB Transport reservations stored locally in this browser.</p>
+            </div>
+            <div class="bookings-controls">
+              <input
+                type="search"
+                id="bookings-search-input"
+                class="form-input bookings-search"
+                placeholder="Search Booking ID or city..."
+                aria-label="Search bookings"
+              />
+              <div class="segmented-control" id="bookings-filter-tabs" role="group" aria-label="Filter bookings by status">
+                <button type="button" class="seg-btn is-active" data-booking-filter="all">All</button>
+                <button type="button" class="seg-btn" data-booking-filter="Confirmed">Confirmed</button>
+                <button type="button" class="seg-btn" data-booking-filter="Cancelled">Cancelled</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="bookings-list-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: OFFERS ==================== -->
+      <section id="view-offers" class="app-view" aria-label="Offers and Promo Codes" hidden>
+        <div class="container page-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">OCB Transport Demo Offers &amp; Promo Codes</h1>
+              <p class="section-subtitle">Use these codes during checkout to test fare discounts on any route.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="offers-find-buses-btn">Find Buses Now</button>
+          </div>
+          <div class="offers-page-grid" id="offers-page-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 8: CONTACT US ==================== -->
+      <section id="view-contact" class="app-view" aria-label="Contact Us" hidden>
+        <div class="container page-section">
+          <div class="contact-layout">
+            <div class="contact-info-col">
+              <p class="section-kicker">Support &amp; Demo Info</p>
+              <h1 class="section-title">We are here to help with your journey.</h1>
+              <p class="section-subtitle">
+                Have questions about seat layouts, PDF e-tickets, or how this OCB Transport demonstration works? Send us a message or browse quick answers below.
+              </p>
+
+              <div class="contact-cards-stack">
+                <div class="contact-detail-box">
+                  <h2 class="contact-box-title">Demo Customer Care</h2>
+                  <p class="contact-box-text">support-demo@ocbtransport.example &middot; Mon–Sun, 24x7 Simulated Desk</p>
+                </div>
+                <div class="contact-detail-box">
+                  <h2 class="contact-box-title">Data &amp; Privacy Note</h2>
+                  <p class="contact-box-text">All bus schedules, seats, and payments are frontend sample data. Bookings save only to your browser localStorage.</p>
+                </div>
+              </div>
+
+              <div class="faq-list">
+                <h2 class="faq-heading">Frequently Asked Questions</h2>
+                <details class="faq-item" open>
+                  <summary>Are these real bus tickets and live seat counts?</summary>
+                  <p>No. OCB Transport is a frontend demonstration using realistic sample schedules and simulated seat availability.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>How does the PDF ticket download work offline?</summary>
+                  <p>OCB Transport builds a valid PDF file directly in your browser using Vanilla JavaScript, so it works even if you open index.html locally.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>Where is my booking history saved?</summary>
+                  <p>Your confirmed and cancelled demo bookings are persisted in your browser's localStorage and appear under My Bookings.</p>
+                </details>
+              </div>
+            </div>
+
+            <form class="checkout-card" id="contact-form" novalidate>
+              <h2 class="checkout-title">Send a Message</h2>
+              <p class="checkout-subtitle">Submit a demo inquiry and receive instant confirmation.</p>
+              <div class="form-group">
+                <label for="contact-name" class="form-label">Full Name <span class="req">*</span></label>
+                <input type="text" id="contact-name" class="form-input" placeholder="Your name" required />
+                <p class="field-error" id="err-contact-name" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="contact-email" class="form-label">Email Address <span class="req">*</span></label>
+                <input type="email" id="contact-email" class="form-input" placeholder="you@example.com" required />
+                <p class="field-error" id="err-contact-email" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="contact-topic" class="form-label">Topic</label>
+                <select id="contact-topic" class="form-input">
+                  <option value="Ticket & PDF Inquiry">Ticket &amp; PDF Inquiry</option>
+                  <option value="Seat Selection Help">Seat Selection Help</option>
+                  <option value="Promo Code Question">Promo Code Question</option>
+                  <option value="General Feedback">General Feedback</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="contact-message" class="form-label">Message <span class="req">*</span></label>
+                <textarea id="contact-message" class="form-input" rows="4" placeholder="Write your message..." required></textarea>
+                <p class="field-error" id="err-contact-message" hidden></p>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg">Send Inquiry</button>
+              <div class="contact-success-box" id="contact-success-box" hidden>
+                <strong>Message received!</strong> Thank you for testing the OCB Transport Contact form. Our demo desk logged your inquiry locally.
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand-col">
+          <div class="footer-brand">OCB Transport</div>
+          <p class="footer-note">
+            Frontend demonstration of an online bus ticket booking experience using sample bus schedules, simulated payments, and browser localStorage.
+          </p>
+        </div>
+        <div class="footer-links-col">
+          <a href="#home" data-nav="home">Home</a>
+          <a href="#search" data-nav="search">Bus Tickets</a>
+          <a href="#bookings" data-nav="bookings">My Bookings</a>
+          <a href="#offers" data-nav="offers">Offers</a>
+          <a href="#contact" data-nav="contact">Contact Us</a>
+        </div>
+        <div class="footer-meta-col">
+          <span>&copy; 2026 OCB Transport Demo</span>
+          <span>&middot;</span>
+          <span>No real transactions processed</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
