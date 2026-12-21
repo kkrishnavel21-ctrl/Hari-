@@ -644,7 +644,31 @@
   /* ------------------------------------------------------------------------
      6. View Navigation & Top Bar State
      ------------------------------------------------------------------------ */
-  function navigateTo(viewName) {
+  const PUBLIC_ROUTES = ['home', 'search', 'bookings', 'offers', 'contact'];
+
+  function resolveViewFromLocation() {
+    const rawHash = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+    const rawPath = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+    const routeAliases = {
+      '': 'home',
+      home: 'home',
+      'index.html': 'home',
+      search: 'search',
+      'bus-tickets': 'search',
+      buses: 'search',
+      bookings: 'bookings',
+      'my-bookings': 'bookings',
+      offers: 'offers',
+      contact: 'contact',
+      'contact-us': 'contact',
+    };
+    if (rawHash && routeAliases[rawHash]) return routeAliases[rawHash];
+    if (rawPath && routeAliases[rawPath]) return routeAliases[rawPath];
+    return 'home';
+  }
+
+  function navigateTo(viewName, options) {
+    const opts = options || {};
     state.currentView = viewName;
 
     const views = document.querySelectorAll('.app-view');
@@ -676,6 +700,17 @@
     if (drawer && !drawer.hidden) {
       drawer.hidden = true;
       if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (opts.updateHash !== false && PUBLIC_ROUTES.includes(viewName)) {
+      const nextHash = `#${viewName}`;
+      if (window.location.hash !== nextHash) {
+        try {
+          window.history.replaceState(null, '', nextHash);
+        } catch {
+          // Ignore environments that restrict history API updates.
+        }
+      }
     }
 
     if (viewName === 'search' && state.activeBuses.length === 0) {
@@ -2135,6 +2170,18 @@
         successBox.hidden = false;
         e.target.reset();
         showToast('Inquiry submitted to OCB Transport demo support.');
+      }
+    });
+
+    // 10. Sync initial route from URL hash/path and listen for browser navigation
+    const initialView = resolveViewFromLocation();
+    if (initialView !== 'home') {
+      navigateTo(initialView, { updateHash: false });
+    }
+    window.addEventListener('hashchange', () => {
+      const nextView = resolveViewFromLocation();
+      if (nextView !== state.currentView) {
+        navigateTo(nextView, { updateHash: false });
       }
     });
   }

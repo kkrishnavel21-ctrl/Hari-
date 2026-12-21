@@ -2,7 +2,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'node:url';
 import {defineConfig} from 'vite';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
@@ -15,22 +18,33 @@ export default defineConfig(() => {
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        transformIndexHtml: {
+          order: 'post',
+          handler(html: string): string {
+            // Keep relative "script.js" in source index.html so direct file://
+            // opening works, while rewriting to "/script.js" in dist/ so
+            // nested Vercel routes never 404 or receive index.html as JS.
+            return html.replace(
+              '<script src="script.js" defer></script>',
+              '<script src="/script.js" defer></script>',
+            );
+          },
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          for (const staticFile of ['style.css', 'script.js']) {
-            const srcFile = path.resolve(__dirname, staticFile);
-            const destFile = path.resolve(distDir, staticFile);
-            if (fs.existsSync(distDir) && fs.existsSync(srcFile)) {
-              fs.copyFileSync(srcFile, destFile);
-            }
+          // Copy standalone script.js (style.css is already bundled by Vite).
+          const srcScript = path.resolve(rootDir, 'script.js');
+          const destScript = path.resolve(distDir, 'script.js');
+          if (fs.existsSync(distDir) && fs.existsSync(srcScript)) {
+            fs.copyFileSync(srcScript, destScript);
           }
         },
       },
@@ -43,7 +57,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': rootDir,
       },
     },
     server: {
